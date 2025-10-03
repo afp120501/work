@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Klein Tools Pricing – Wholesale & Retail Margin Calculator</title>
+  <style>
+    :root{
+      --bg:#0f0f0f;       /* near-black background */
+      --card:#161616;     /* dark card */
+      --border:#2a2a2a;   /* subtle borders */
+      --text:#f6f6f6;     /* light text */
+      --sub:#c9c9c9;      /* secondary text */
+      --gold:#cfa349;     /* brass/gold accent */
+      --goldSoft:#f2d089; /* lighter accent */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background:var(--bg); color:var(--text);
+    }
+    .container{max-width:1200px;margin:0 auto;padding:24px 24px 40px}
+    .grid{display:grid;gap:24px}
+    .grid-3{grid-template-columns:1fr}
+    @media(min-width:1024px){.grid-3{grid-template-columns:1fr 1fr 1fr}}
+    .col-span-2{grid-column:span 1}
+    @media(min-width:1024px){.col-span-2{grid-column:span 2}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.35);padding:20px}
+    .h1{font-size:clamp(1.8rem,2.5vw,2.4rem);font-weight:800;letter-spacing:-0.02em;margin:0 0 4px}
+    .subtle{color:var(--sub)}
+    .btn{appearance:none;border:1px solid var(--border);background:var(--card);color:var(--text);padding:10px 16px;border-radius:14px;cursor:pointer}
+    .btn:focus{outline:2px solid #333}
+    .divider{height:1px;background:var(--border);margin:16px 0}
+    .row{display:flex;align-items:baseline;justify-content:space-between;padding:8px 0}
+    .row .label{font-size:.9rem;color:var(--sub)}
+    .row .val{font-size:1.1rem;font-weight:800;color:var(--gold)}
+    .kpi{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:16px}
+    .kpi .label{font-size:.9rem;color:var(--sub)}
+    .kpi .value{font-size:1.6rem;font-weight:700;color:var(--gold)}
+    .kpi .hint{font-size:.8rem;color:var(--sub);margin-top:4px}
+    .break{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:16px}
+    dl{margin:0}
+    dt,dd{margin:0}
+    .pair{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border)}
+    .pair:first-child{border-top:0}
+
+    /* inputs */
+    label.block{display:block}
+    .input-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+    input[type="number"], input[type="text"]{
+      width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border);
+      background:var(--bg); color:var(--text); font-size:1rem; outline:none;
+    }
+    .addon{padding:8px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--border);color:var(--sub)}
+
+    /* toggles */
+    .toggle{display:grid;gap:6px;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+    .toggle.two{grid-template-columns:1fr 1fr}
+    .toggle.three{grid-template-columns:1fr 1fr 1fr}
+    .toggle button{padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--sub);cursor:pointer}
+    .toggle button.active{background:#1d1d1d;color:var(--goldSoft);box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+
+    footer{margin-top:32px;text-align:center;font-size:.72rem;color:var(--sub)}
+    a, a:visited{color:var(--goldSoft)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="grid" style="gap:16px;align-items:end;grid-template-columns:1fr auto">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="width:48px;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--border)">
+          <strong style="color:var(--gold)">KT</strong>
+        </div>
+        <div>
+          <h1 class="h1">Klein Tools Pricing</h1>
+          <div class="subtle" style="font-size:.9rem">Wholesale & Retail Margin Calculator</div>
+        </div>
+      </div>
+      <button id="resetBtn" class="btn">Reset</button>
+    </div>
+
+    <!-- Main -->
+    <main class="grid grid-3" style="margin-top:24px">
+      <!-- Inputs column -->
+      <section class="card">
+        <h2 style="margin:0;font-size:1.2rem;color:var(--gold);font-weight:700">Costs</h2>
+        <div style="margin-top:12px">
+          <label class="block">
+            <span class="subtle" style="font-size:.9rem">Base cost per unit</span>
+            <div class="input-row">
+              <span class="addon">$</span>
+              <input id="baseCost" type="number" step="0.01" min="0" value="0" />
+            </div>
+          </label>
+          <label class="block" style="margin-top:12px">
+            <span class="subtle" style="font-size:.9rem">Extra costs (shipping, packaging, fees)</span>
+            <div class="input-row">
+              <span class="addon">$</span>
+              <input id="extraCost" type="number" step="0.01" min="0" value="0" />
+            </div>
+          </label>
+          <div class="subtle" style="font-size:.85rem;margin-top:8px">
+            Total cost basis used for wholesale: <strong id="totalCostDisplay" style="color:var(--text)">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 style="margin:0 0 8px;font-size:1.1rem;color:var(--gold);font-weight:700">Wholesale</h3>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <span class="subtle" style="font-size:.9rem">Mode</span>
+            <div class="toggle two" style="margin-top:6px">
+              <button data-wh-mode="margin" class="active">Margin</button>
+              <button data-wh-mode="markup">Markup</button>
+            </div>
+          </div>
+          <label class="block">
+            <span id="whPctLabel" class="subtle" style="font-size:.9rem">Target margin</span>
+            <div class="input-row">
+              <input id="whPct" type="number" step="0.1" min="0" value="30" />
+              <span class="addon">%</span>
+            </div>
+          </label>
+        </div>
+        <div class="divider"></div>
+        <div class="row"><div class="label">Wholesale price</div><div class="val" id="whPrice">$0.00</div></div>
+        <div class="row">
+          <div>
+            <div class="label">Wholesale profit / unit</div>
+            <div class="subtle" id="whSubtle" style="font-size:.8rem"></div>
+          </div>
+          <div class="val" id="whProfit">$0.00</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 style="margin:0 0 8px;font-size:1.1rem;color:var(--gold);font-weight:700">Retail</h3>
+        <p class="subtle" style="font-size:.88rem;margin:6px 0 10px">Retail calculations treat the wholesale price as the retailer's cost.</p>
+        <div>
+          <span class="subtle" style="font-size:.9rem">Set retail by</span>
+          <div class="toggle three" style="margin-top:6px">
+            <button data-rt-mode="margin" class="active">Margin</button>
+            <button data-rt-mode="markup">Markup</button>
+            <button data-rt-mode="price">Price</button>
+          </div>
+        </div>
+        <div id="rtPctWrap" style="margin-top:10px">
+          <label class="block">
+            <span id="rtPctLabel" class="subtle" style="font-size:.9rem">Target margin</span>
+            <div class="input-row">
+              <input id="rtPct" type="number" step="0.1" min="0" value="50" />
+              <span class="addon">%</span>
+            </div>
+          </label>
+          <div class="subtle" style="font-size:.78rem;margin-top:6px">Tip: switch to <em>Price</em> mode to type your MSRP and see the implied margin/markup.</div>
+        </div>
+        <div id="rtPriceWrap" style="display:none;margin-top:10px">
+          <label class="block">
+            <span class="subtle" style="font-size:.9rem">Target retail price (MSRP)</span>
+            <div class="input-row">
+              <span class="addon">$</span>
+              <input id="rtPriceInput" type="number" step="0.01" min="0" value="" />
+            </div>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+        <div class="subtle" style="font-size:.9rem;margin-bottom:6px">Retail cost basis: <strong id="retailCostBase" style="color:var(--text)">$0.00</strong></div>
+        <div class="row"><div class="label">Retail price (end user)</div><div class="val" id="rtPrice">$0.00</div></div>
+        <div class="row">
+          <div>
+            <div class="label">Retailer profit / unit</div>
+            <div class="subtle" id="rtSubtle" style="font-size:.8rem"></div>
+          </div>
+          <div class="val" id="rtProfit">$0.00</div>
+        </div>
+      </section>
+
+      <!-- Summary column(s) -->
+      <section class="card col-span-2">
+        <h3 style="margin:0 0 8px;font-size:1.1rem;color:var(--gold);font-weight:700">Channel Summary</h3>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px">
+          <div class="kpi"><div class="label">Your profit (wholesale)</div><div class="value" id="kpiProducer">$0.00</div><div class="hint">per unit</div></div>
+          <div class="kpi"><div class="label">Retailer profit</div><div class="value" id="kpiRetailer">$0.00</div><div class="hint">per unit</div></div>
+          <div class="kpi"><div class="label">End user price</div><div class="value" id="kpiEndUser">$0.00</div></div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+          <div class="break">
+            <div style="font-weight:600;margin-bottom:8px;color:var(--gold)">Wholesale Breakdown</div>
+            <dl>
+              <div class="pair"><dt class="subtle">Cost basis</dt><dd id="bdWhCost">$0.00</dd></div>
+              <div class="pair"><dt class="subtle">Price</dt><dd id="bdWhPrice">$0.00</dd></div>
+              <div class="pair"><dt class="subtle">Profit / unit</dt><dd id="bdWhProfit">$0.00</dd></div>
+              <div class="pair"><dt class="subtle">Margin</dt><dd id="bdWhMargin">0%</dd></div>
+              <div class="pair"><dt class="subtle">Markup</dt><dd id="bdWhMarkup">0%</dd></div>
+            </dl>
+          </div>
+          <div class="break">
+            <div style="font-weight:600;margin-bottom:8px;color:var(--gold)">Retail Breakdown</div>
+            <dl>
+              <div class="pair"><dt class="subtle">Cost basis (wholesale price)</dt><dd id="bdRtCost">$0.00</dd></div>
+              <div class="pair"><dt class="subtle">Price (end user)</dt><dd id="bdRtPrice">$0.00</dd></div>
+              <div class="pair"><dt class="subtle">Profit / unit (retailer)</dt><dd id="bdRtProfit">$0.00</dd></div>
+              <div class="pair"><dt class="subtle">Margin</dt><dd id="bdRtMargin">0%</dd></div>
+              <div class="pair"><dt class="subtle">Markup</dt><dd id="bdRtMarkup">0%</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="card col-span-2">
+        <h3 style="margin:0 0 8px;font-size:1.1rem;color:var(--gold);font-weight:700">What-if Scenarios</h3>
+        <p class="subtle" style="font-size:.9rem;margin:6px 0 12px">Quickly try common adjustments. These only change the displayed numbers below (not your inputs).</p>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:12px">
+          <div class="break"><div class="subtle" style="font-size:.9rem">Wholesale margin +5pp</div><div class="kpi" style="margin-top:8px"><div class="value" id="scnWh">$0.00</div></div></div>
+          <div class="break"><div class="subtle" style="font-size:.9rem">Retail margin +10pp</div><div class="kpi" style="margin-top:8px"><div class="value" id="scnRt">$0.00</div></div></div>
+          <div class="break"><div class="subtle" style="font-size:.9rem">+$1 extra cost</div><div class="kpi" style="margin-top:8px"><div class="value" id="scnExtra">$0.00</div></div></div>
+        </div>
+      </section>
+
+      <section class="card col-span-2">
+        <h3 style="margin:0 0 8px;font-size:1.1rem;color:var(--gold);font-weight:700">Tips</h3>
+        <ul class="subtle" style="font-size:.9rem; margin:6px 0 0 18px">
+          <li>Use <strong>margin</strong> when you target profit as a % of the selling price. Use <strong>markup</strong> when you target profit as a % of cost.</li>
+          <li>Switch retail to <strong>Price</strong> mode to type MSRP and instantly see the implied margin & markup versus your wholesale price.</li>
+          <li>You can include shipping/packaging/fees in <em>Extra costs</em> to ensure your wholesale price covers true landed cost.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>KLEIN TOOLS • EST. 1857 · <a href="#" id="copyJSON">Copy current numbers as JSON</a></footer>
+  </div>
+
+  <script>
+    /***********************
+     * Utilities & Math
+     ***********************/
+    function pctToUnit(p){ if(p===""||p==null) return 0; const s=String(p).trim().replace(/%/g,""); const n=Number(s); return isFinite(n)? n/100:0 }
+    function unitToPct(n,d=2){ return isFinite(n) ? (n*100).toFixed(d)+"%" : "0%" }
+    function money(n,d=2){ return isFinite(n) ? Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}) : "0.00" }
+    function clampNonNegative(n){ return Math.max(0, isFinite(n)? n:0) }
+    function computeFromMargin(cost, marginUnit){ const safe=Math.min(Math.max(marginUnit,0),0.9999); const price = cost/(1-safe); const profit=price-cost; const markupUnit = cost===0?0:profit/cost; return {price,profit,marginUnit: price===0?0:profit/price, markupUnit} }
+    function computeFromMarkup(cost, markupUnit){ const safe=Math.max(markupUnit,0); const price=cost*(1+safe); const profit=price-cost; const marginUnit= price===0?0:profit/price; return {price,profit,marginUnit, markupUnit: cost===0?0:profit/cost} }
+
+    function near(a,b,eps=1e-9){return Math.abs(a-b)<=eps}
+    // Self-tests (console)
+    (function(){ try{
+      const t1=computeFromMargin(100,0.2); console.assert(near(t1.price,125),"T1 price"); console.assert(near(t1.profit,25),"T1 profit"); console.assert(near(t1.marginUnit,0.2),"T1 margin"); console.assert(near(t1.markupUnit,0.25),"T1 markup");
+      const t2=computeFromMarkup(100,0.25); console.assert(near(t2.price,125),"T2 price"); console.assert(near(t2.marginUnit,0.2),"T2 margin");
+      console.assert(pctToUnit("50%")===0.5,"pctToUnit 50%"); console.assert(unitToPct(0.5).startsWith("50"),"unitToPct 0.5");
+      const c=120,p=150,pr=p-c; console.assert(near(pr/p,0.2),"price-mode margin"); console.assert(near(pr/c,0.25),"price-mode markup");
+    }catch(e){console.error("Self-tests failed:",e)} })();
+
+    /***********************
+     * DOM bindings
+     ***********************/
+    const els = {
+      baseCost: document.getElementById('baseCost'),
+      extraCost: document.getElementById('extraCost'),
+      totalCostDisplay: document.getElementById('totalCostDisplay'),
+      whPrice: document.getElementById('whPrice'),
+      whProfit: document.getElementById('whProfit'),
+      whSubtle: document.getElementById('whSubtle'),
+      whPct: document.getElementById('whPct'),
+      whPctLabel: document.getElementById('whPctLabel'),
+      rtPct: document.getElementById('rtPct'),
+      rtPctLabel: document.getElementById('rtPctLabel'),
+      rtPctWrap: document.getElementById('rtPctWrap'),
+      rtPriceWrap: document.getElementById('rtPriceWrap'),
+      rtPriceInput: document.getElementById('rtPriceInput'),
+      retailCostBase: document.getElementById('retailCostBase'),
+      rtPrice: document.getElementById('rtPrice'),
+      rtProfit: document.getElementById('rtProfit'),
+      rtSubtle: document.getElementById('rtSubtle'),
+      kpiProducer: document.getElementById('kpiProducer'),
+      kpiRetailer: document.getElementById('kpiRetailer'),
+      kpiEndUser: document.getElementById('kpiEndUser'),
+      bdWhCost: document.getElementById('bdWhCost'),
+      bdWhPrice: document.getElementById('bdWhPrice'),
+      bdWhProfit: document.getElementById('bdWhProfit'),
+      bdWhMargin: document.getElementById('bdWhMargin'),
+      bdWhMarkup: document.getElementById('bdWhMarkup'),
+      bdRtCost: document.getElementById('bdRtCost'),
+      bdRtPrice: document.getElementById('bdRtPrice'),
+      bdRtProfit: document.getElementById('bdRtProfit'),
+      bdRtMargin: document.getElementById('bdRtMargin'),
+      bdRtMarkup: document.getElementById('bdRtMarkup'),
+      scnWh: document.getElementById('scnWh'),
+      scnRt: document.getElementById('scnRt'),
+      scnExtra: document.getElementById('scnExtra'),
+      resetBtn: document.getElementById('resetBtn'),
+      copyJSON: document.getElementById('copyJSON')
+    };
+
+    let whMode = 'margin';   // 'margin' | 'markup'
+    let rtMode = 'margin';   // 'margin' | 'markup' | 'price'
+
+    // Toggle handlers
+    document.querySelectorAll('[data-wh-mode]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        whMode = btn.getAttribute('data-wh-mode');
+        document.querySelectorAll('[data-wh-mode]').forEach(b=>b.classList.toggle('active', b===btn));
+        els.whPctLabel.textContent = (whMode==='margin')? 'Target margin' : 'Target markup';
+        render();
+      });
+    });
+    document.querySelectorAll('[data-rt-mode]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const next = btn.getAttribute('data-rt-mode');
+        // Prefill MSRP when switching into price mode
+        if(next==='price'){
+          const {retail} = computeAll();
+          els.rtPriceInput.value = retail.price.toFixed ? retail.price.toFixed(2) : retail.price;
+        }
+        rtMode = next;
+        document.querySelectorAll('[data-rt-mode]').forEach(b=>b.classList.toggle('active', b===btn));
+        const byPrice = (rtMode==='price');
+        els.rtPctWrap.style.display = byPrice ? 'none':'block';
+        els.rtPriceWrap.style.display = byPrice ? 'block':'none';
+        els.rtPctLabel.textContent = (rtMode==='margin')? 'Target margin' : 'Target markup';
+        render();
+      });
+    });
+
+    // Inputs
+    ['baseCost','extraCost','whPct','rtPct','rtPriceInput'].forEach(id=>{
+      els[id].addEventListener('input', render);
+    });
+
+    // Reset
+    els.resetBtn.addEventListener('click', ()=>{
+      els.baseCost.value = '0';
+      els.extraCost.value = '0';
+      whMode = 'margin';
+      rtMode = 'margin';
+      els.whPct.value = '30';
+      els.rtPct.value = '50';
+      els.rtPriceInput.value = '';
+      document.querySelectorAll('[data-wh-mode]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-wh-mode')==='margin'));
+      document.querySelectorAll('[data-rt-mode]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-rt-mode')==='margin'));
+      els.rtPctWrap.style.display = 'block';
+      els.rtPriceWrap.style.display = 'none';
+      els.whPctLabel.textContent = 'Target margin';
+      els.rtPctLabel.textContent = 'Target margin';
+      render();
+    });
+
+    // Copy current numbers as JSON (handy for sharing)
+    els.copyJSON.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const data = snapshot();
+      const s = JSON.stringify(data, null, 2);
+      navigator.clipboard?.writeText(s).then(()=>{
+        alert('Copied current numbers to clipboard as JSON!');
+      }).catch(()=>{
+        prompt('Copy the JSON below:', s);
+      });
+    });
+
+    function snapshot(){
+      const {totalCost, wholesale, retail, retailCostBase} = computeAll();
+      return {
+        inputs:{
+          baseCost:Number(els.baseCost.value||0),
+          extraCost:Number(els.extraCost.value||0),
+          wholesaleMode: whMode,
+          wholesalePct: Number(els.whPct.value||0),
+          retailMode: rtMode,
+          retailPct: Number(els.rtPct.value||0),
+          retailPriceInput: Number(els.rtPriceInput.value||0)
+        },
+        computed:{ totalCost, wholesale, retail, retailCostBase }
+      };
+    }
+
+    function computeAll(){
+      const base = Number(els.baseCost.value||0);
+      const extra = Number(els.extraCost.value||0);
+      const totalCost = clampNonNegative(base + extra);
+
+      const whPctUnit = pctToUnit(els.whPct.value);
+      const wholesale = (whMode==='margin') ? computeFromMargin(totalCost, whPctUnit) : computeFromMarkup(totalCost, whPctUnit);
+
+      const retailCostBase = wholesale.price;
+      let retail;
+      if(rtMode==='price'){
+        const price = clampNonNegative(Number(els.rtPriceInput.value||0));
+        const profit = price - retailCostBase;
+        const marginUnit = price===0?0:profit/price;
+        const markupUnit = retailCostBase===0?0:profit/retailCostBase;
+        retail = {price, profit, marginUnit, markupUnit};
+      }else{
+        const rtPctUnit = pctToUnit(els.rtPct.value);
+        retail = (rtMode==='margin') ? computeFromMargin(retailCostBase, rtPctUnit) : computeFromMarkup(retailCostBase, rtPctUnit);
+      }
+
+      return { totalCost, wholesale, retail, retailCostBase };
+    }
+
+    function render(){
+      const { totalCost, wholesale, retail, retailCostBase } = computeAll();
+      // Costs
+      els.totalCostDisplay.textContent = `$${money(totalCost)}`;
+      // Wholesale
+      els.whPrice.textContent = `$${money(wholesale.price)}`;
+      els.whProfit.textContent = `$${money(wholesale.profit)}`;
+      els.whSubtle.textContent = `margin ${unitToPct(wholesale.marginUnit)} • markup ${unitToPct(wholesale.markupUnit)}`;
+      // Retail
+      els.retailCostBase.textContent = `$${money(retailCostBase)}`;
+      els.rtPrice.textContent = `$${money(retail.price)}`;
+      els.rtProfit.textContent = `$${money(retail.profit)}`;
+      els.rtSubtle.textContent = `margin ${unitToPct(retail.marginUnit)} • markup ${unitToPct(retail.markupUnit)}`;
+      // KPIs
+      els.kpiProducer.textContent = `$${money(wholesale.profit)}`;
+      els.kpiRetailer.textContent = `$${money(retail.profit)}`;
+      els.kpiEndUser.textContent = `$${money(retail.price)}`;
+      // Breakdowns
+      els.bdWhCost.textContent = `$${money(totalCost)}`;
+      els.bdWhPrice.textContent = `$${money(wholesale.price)}`;
+      els.bdWhProfit.textContent = `$${money(wholesale.profit)}`;
+      els.bdWhMargin.textContent = unitToPct(wholesale.marginUnit);
+      els.bdWhMarkup.textContent = unitToPct(wholesale.markupUnit);
+
+      els.bdRtCost.textContent = `$${money(retailCostBase)}`;
+      els.bdRtPrice.textContent = `$${money(retail.price)}`;
+      els.bdRtProfit.textContent = `$${money(retail.profit)}`;
+      els.bdRtMargin.textContent = unitToPct(retail.marginUnit);
+      els.bdRtMarkup.textContent = unitToPct(retail.markupUnit);
+
+      // Scenarios
+      const whScn = computeFromMargin(totalCost, Math.min(wholesale.marginUnit+0.05, 0.95));
+      els.scnWh.textContent = `$${money(whScn.price)}`;
+      const rtScn = computeFromMargin(retailCostBase, Math.min(retail.marginUnit+0.10, 0.95));
+      els.scnRt.textContent = `$${money(rtScn.price)}`;
+      // +$1 extra cost scenario
+      const c = totalCost + 1;
+      const wh2 = (whMode==='margin') ? computeFromMargin(c, pctToUnit(els.whPct.value)) : computeFromMarkup(c, pctToUnit(els.whPct.value));
+      let rt2;
+      if(rtMode==='margin') rt2 = computeFromMargin(wh2.price, pctToUnit(els.rtPct.value));
+      else if(rtMode==='markup') rt2 = computeFromMarkup(wh2.price, pctToUnit(els.rtPct.value));
+      else rt2 = { price: Number(els.rtPriceInput.value)||0 };
+      els.scnExtra.textContent = `$${money(rt2.price)}`;
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
+
+
